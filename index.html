@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KisekkaDirect | Safe Escrow Marketplace Uganda</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #f8fafc;
+      box-shadow: 0 0 25px rgba(15, 23, 42, 0.08);
+      padding-bottom: 84px;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <div class="app-shell relative flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white px-4 py-3.5 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <h1 class="text-lg font-bold tracking-tight">Kisekka<span class="text-amber-400">Direct</span></h1>
+          </div>
+          <p class="text-[11px] text-slate-300">Kampala Auto Parts & Electronics Escrow</p>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] uppercase tracking-wider bg-slate-800 border border-slate-700 text-emerald-400 px-2 py-1 rounded-full font-semibold">
+            Escrow Protected
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90%] w-[420px]">
+      <div id="toast-inner" class="bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center justify-between">
+        <span id="toast-msg">Notification</span>
+      </div>
+    </div>
+
+    <!-- Main View Container -->
+    <main id="main-content" class="flex-1 p-4 space-y-4"></main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 z-30 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <div class="grid grid-cols-4 gap-1 text-center">
+        <button onclick="switchTab('market')" id="nav-market" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-600 bg-amber-50 font-semibold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span class="text-[11px]">Market</span>
+        </button>
+        <button onclick="switchTab('orders')" id="nav-orders" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 relative">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span class="text-[11px]">Escrow</span>
+          <span id="order-badge" class="hidden absolute top-1 right-4 bg-emerald-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('sell')" id="nav-sell" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span class="text-[11px]">Sell / Request</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span class="text-[11px]">Admin</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Checkout / Payment Modal -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-box" class="bg-white w-full max-w-[480px] rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    // Safe Storage Wrapper (prevents SecurityError in restricted iframes)
+    const memoryStorage = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return memoryStorage[key] || null;
+        }
+      },
+      setItem(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          memoryStorage[key] = value;
+        }
+      }
+    };
+
+    const ADMIN_PIN = "3693";
+    let currentTab = "market";
+    let adminUnlocked = false;
+    let selectedCategory = "All";
+    let searchQuery = "";
+
+    const defaultState = {
+      commissionRate: 5, // 5% escrow service fee
+      platformEarnings: 18500,
+      listings: [
+        {
+          id: "ITM-101",
+          title: "Toyota Premio / Allion 1NZ Alternator (Japan Used)",
+          category: "Auto Parts",
+          price: 280000,
+          seller: "Ssemakula Auto Spares",
+          stall: "Kisekka New Plaza, Stall B14",
+          phone: "0772410982",
+          condition: "Tested & Working",
+          badge: "Verified Stall"
+        },
+        {
+          id: "ITM-102",
+          title: "Samsung Galaxy A54 5G (128GB, Clean UK Used)",
+          category: "Electronics",
+          price: 750000,
+          seller: "Kampala Gadget Hub",
+          stall: "Mutaasa Kafeero Plaza, L2-09",
+          phone: "0758902114",
+          condition: "Grade A Clean",
+          badge: "Top Rated"
+        },
+        {
+          id: "ITM-103",
+          title: "Subaru Forester XT Front Brake Pads Set (Original)",
+          category: "Auto Parts",
+          price: 165000,
+          seller: "Mukasa Motor World",
+          stall: "Kisekka Market Zone C",
+          phone: "0781223045",
+          condition: "Brand New",
+          badge: "Verified Stall"
+        },
+        {
+          id: "ITM-104",
+          title: "HP EliteBook 840 G6 Core i5 (16GB RAM / 512GB SSD)",
+          category: "Electronics",
+          price: 1150000,
+          seller: "Prime Tech Kampala",
+          stall: "Pioneer Mall Basement, Shop 18",
+          phone: "0704556712",
+          condition: "Refurbished",
+          badge: "Warranty 30d"
+        }
+      ],
+      orders: [
+        {
+          id: "ESC-8492",
+          itemTitle: "Toyota Harrier Shock Absorbers (Pair)",
+          seller: "Ssemakula Auto Spares",
+          sellerPhone: "0772410982",
+          buyerName: "David Kato",
+          buyerPhone: "0776112233",
+          deliveryLocation: "Namungoona, Kampala",
+          itemPrice: 320000,
+          escrowFee: 16000,
+          totalPaid: 336000,
+          network: "MTN MoMo",
+          status: "In Escrow", // Pending Payment | In Escrow | Dispatched | Disputed | Completed | Refunded
+          disputeReason: "",
+          createdAt: "Today, 09:15 AM"
+        }
+      ]
+    };
+
+    let appState = JSON.parse(safeStorage.getItem("kisekkadirect_v1")) || defaultState;
+
+    function saveState() {
+      safeStorage.setItem("kisekkadirect_v1", JSON.stringify(appState));
+      updateOrderBadge();
+    }
+
+    function formatUGX(amount) {
+      return "UGX " + Number(amount).toLocaleString("en-UG");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-msg");
+      msgEl.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3200);
+    }
+
+    function updateOrderBadge() {
+      const activeCount = appState.orders.filter(o => ["In Escrow", "Dispatched", "Disputed"].includes(o.status)).length;
+      const badge = document.getElementById("order-badge");
+      if (activeCount > 0) {
+        badge.textContent = activeCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("text-amber-600", "bg-amber-50", "font-semibold");
+        btn.classList.add("text-slate-500");
+      });
+      const activeBtn = document.getElementById("nav-" + tab);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-slate-500");
+        activeBtn.classList.add("text-amber-600", "bg-amber-50", "font-semibold");
+      }
+      render();
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById("modal-overlay");
+      const box = document.getElementById("modal-box");
+      box.innerHTML = html;
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
